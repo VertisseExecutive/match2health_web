@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setSelectedPlan } from "../../redux/slices/planSlice";
 
@@ -113,16 +113,18 @@ const plans: Plan[] = [
   },
 ];
 
-export default function PricingPage() {
+function PricingPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const sourceParam = searchParams.get("source");
   const dispatch = useAppDispatch();
   const reduxSelectedPlan = useAppSelector((state) => state.plan.selectedPlan);
   const [selectedPlan, setLocalSelectedPlan] = useState<Plan | null>(null);
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
 
-  // Prefetch verify-account for zero latency routing
+  // Prefetch payment-details for zero latency routing
   React.useEffect(() => {
-    router.prefetch("/verify-account");
+    router.prefetch("/payment-details");
   }, [router]);
 
   const handleSelectPlan = (plan: Plan) => {
@@ -140,7 +142,11 @@ export default function PricingPage() {
         isMostPopular: plan.isMostPopular,
       })
     );
-    router.push(`/verify-account?plan=${plan.id}`);
+    router.push(
+      sourceParam
+        ? `/payment-details?source=${encodeURIComponent(sourceParam)}`
+        : "/payment-details"
+    );
   };
 
   return (
@@ -534,5 +540,19 @@ export default function PricingPage() {
         </section>
       </main>
     </div>
+  );
+}
+
+export default function PricingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex items-center justify-center">
+          <div className="animate-spin w-8 h-8 border-4 border-[#006625] border-t-transparent rounded-full" />
+        </div>
+      }
+    >
+      <PricingPageContent />
+    </Suspense>
   );
 }

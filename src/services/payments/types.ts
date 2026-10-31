@@ -2,6 +2,16 @@
  * Payment and Subscription Service Type Definitions
  */
 
+export interface CreateCheckoutSessionPayload {
+  plan_id: string;
+  plan_name: string;
+  plan: "monthly" | "yearly";
+  billing_cycle: "monthly" | "yearly";
+  price: number;
+  currency: string;
+  trial_days: number;
+}
+
 export interface CheckoutSessionResponse {
   success: boolean;
   message?: string;

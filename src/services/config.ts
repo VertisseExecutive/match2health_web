@@ -6,6 +6,9 @@
 
 export const API_BASE_URL: string = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
+export const STRIPE_PUBLISHABLE_KEY: string =
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
+
 /**
  * Centralized API endpoints builder
  */

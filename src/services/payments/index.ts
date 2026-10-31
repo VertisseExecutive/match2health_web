@@ -1,24 +1,33 @@
 import { API_ENDPOINTS } from "../config";
-import { CheckoutSessionResponse, SubscriptionStatusResponse } from "./types";
+import {
+  CheckoutSessionResponse,
+  CreateCheckoutSessionPayload,
+  SubscriptionStatusResponse,
+} from "./types";
 
 export * from "./types";
 
 /**
  * Create Stripe checkout session for company subscription
- * @param plan Subscription billing cycle ('monthly' | 'yearly')
+ * @param planOrPayload Subscription billing cycle or full plan payload
  * @param token JWT access token
  */
 export async function createCheckoutSession(
-  plan: "monthly" | "yearly",
+  planOrPayload: "monthly" | "yearly" | CreateCheckoutSessionPayload,
   token: string
 ): Promise<CheckoutSessionResponse> {
+  const body =
+    typeof planOrPayload === "string"
+      ? { plan: planOrPayload, billing_cycle: planOrPayload }
+      : planOrPayload;
+
   const res = await fetch(API_ENDPOINTS.payments.createCheckoutSession, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ plan }),
+    body: JSON.stringify(body),
   });
 
   const data = await res.json().catch(() => ({}));
